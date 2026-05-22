@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartBook - Smart Phonebook System</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Premium Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Three.js for 3D Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/style.css?v=3">
+</head>
+<body>
+    <!-- Aurora Background -->
+    <div class="aurora-bg">
+        <div class="aurora-blob blob-1"></div>
+        <div class="aurora-blob blob-2"></div>
+        <div class="aurora-blob blob-3"></div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- ==================== AUTH CONTAINER ==================== -->
+    <div id="auth-container" class="auth-section">
+        <div class="auth-card glass">
+            <div class="auth-header">
+                <img src="hero.png" alt="SmartBook Hero" class="hero-image">
+                <div class="logo">
+                    <i data-lucide="book-open" class="logo-icon"></i>
+                    <span>SmartBook</span>
+                </div>
+                <p class="auth-subtitle">Manage your connections with intelligence</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button id="tab-login" class="tab-btn active">Sign In</button>
+                <button id="tab-signup" class="tab-btn">Sign Up</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form active">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="user" class="input-icon"></i>
+                        <input type="text" id="login-username" placeholder="Enter username" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Sign In</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signup-form" class="auth-form">
+                <div class="form-group">
+                    <label for="signup-username">Username</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="user" class="input-icon"></i>
+                        <input type="text" id="signup-username" placeholder="Choose username (letters, numbers, _)" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="signup-password" placeholder="At least 6 characters" required autocomplete="new-password">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="signup-confirm-password">Confirm Password</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="shield-check" class="input-icon"></i>
+                        <input type="password" id="signup-confirm-password" placeholder="Confirm password" required autocomplete="new-password">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-accent btn-block">
+                    <span>Create Account</span>
+                    <i data-lucide="user-plus"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APP CONTAINER ==================== -->
+    <div id="app-container" class="app-section hidden">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i data-lucide="book-open" class="logo-icon"></i>
+                    <span>SmartBook</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="#" id="nav-all" class="nav-item active">
+                            <i data-lucide="users"></i>
+                            <span>All Contacts</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" id="nav-favorites" class="nav-item">
+                            <i data-lucide="star"></i>
+                            <span>Favorites</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="sidebar-divider"></div>
+                <div class="tags-section-header">
+                    <span>Categories</span>
+                </div>
+                <ul id="sidebar-tags" class="tags-list">
+                    <!-- Dynamic Tag Categories -->
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar" id="user-avatar">U</div>
+                    <div class="user-info">
+                        <span class="username" id="user-display-name">Username</span>
+                        <span class="user-status">Online</span>
+                    </div>
+                </div>
+                
+                <div class="sidebar-actions">
+                    <button id="theme-toggle" class="sidebar-action-btn" title="Toggle Theme">
+                        <i data-lucide="sun" class="sun-icon"></i>
+                        <i data-lucide="moon" class="moon-icon"></i>
+                    </button>
+                    <button id="btn-logout" class="sidebar-action-btn logout-btn" title="Sign Out">
+                        <i data-lucide="log-out"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Search & Autocomplete Header -->
+            <header class="workspace-header">
+                <div class="search-container">
+                    <div class="search-bar glass">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Search by name, phone, email, company, tags..." autocomplete="off">
+                        <button id="search-clear" class="search-clear-btn hidden">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                    <!-- Autocomplete suggestions dropdown -->
+                    <div id="search-suggestions" class="search-suggestions-dropdown hidden">
+                        <!-- Autocomplete items -->
+                    </div>
+                </div>
+                <button id="btn-add-contact" class="btn btn-primary add-contact-btn">
+                    <i data-lucide="plus"></i>
+                    <span>Add Contact</span>
+                </button>
+            </header>
+
+            <!-- Dashboard Control Panel -->
+            <section class="control-panel">
+                <div class="active-filter-badge">
+                    <span id="filter-title">All Contacts</span>
+                    <span class="contact-count" id="contact-count-badge">0</span>
+                </div>
+
+                <div class="control-actions">
+                    <!-- Sorting Controls -->
+                    <div class="sort-wrapper">
+                        <i data-lucide="sliders-horizontal" class="control-icon"></i>
+                        <select id="sort-select">
+                            <option value="name_asc">Name (A-Z)</option>
+                            <option value="name_desc">Name (Z-A)</option>
+                            <option value="company_asc">Company (A-Z)</option>
+                            <option value="created_at_desc">Date Added (Newest)</option>
+                            <option value="created_at_asc">Date Added (Oldest)</option>
+                        </select>
+                    </div>
+
+                    <!-- Layout Toggle -->
+                    <div class="layout-toggle-group">
+                        <button id="layout-grid" class="layout-btn active" title="Grid View">
+                            <i data-lucide="layout-grid"></i>
+                        </button>
+                        <button id="layout-list" class="layout-btn" title="List View">
+                            <i data-lucide="list"></i>
+                        </button>
+                    </div>
+
+                    <!-- Import/Export Tools -->
+                    <div class="tools-wrapper">
+                        <button id="btn-open-tools" class="btn btn-secondary btn-icon" title="Import/Export">
+                            <i data-lucide="database"></i>
+                            <span>Data Tools</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contacts Display Area -->
+            <section class="contacts-wrapper">
+                <div id="contacts-loading" class="contacts-loading hidden">
+                    <div class="spinner"></div>
+                    <p>Searching smart indexes...</p>
+                </div>
+                
+                <div id="contacts-grid" class="contacts-grid">
+                    <!-- Contacts will be rendered here dynamically -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="contacts-empty" class="empty-state hidden">
+                    <img src="empty.png" alt="No contacts" class="empty-state-image">
+                    <h3>No contacts found</h3>
+                    <p id="empty-state-text">Get started by creating a new contact or importing from JSON/CSV files.</p>
+                    <button id="btn-empty-add" class="btn btn-primary">
+                        <i data-lucide="plus"></i>
+                        <span>Add New Contact</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Add/Edit Contact Modal -->
+    <div id="contact-modal" class="modal-overlay hidden">
+        <div class="modal-card glass">
+            <div class="modal-header">
+                <h3 id="modal-title">New Contact</h3>
+                <button class="modal-close btn-close-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="contact-form">
+                <input type="hidden" id="contact-id">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-group col-12">
+                            <label for="contact-name">Full Name <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i data-lucide="user" class="input-icon"></i>
+                                <input type="text" id="contact-name" placeholder="John Doe" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label for="contact-phone">Phone Number <span class="required">*</span></label>
+                            <div class="input-wrapper">
+                                <i data-lucide="phone" class="input-icon"></i>
+                                <input type="tel" id="contact-phone" placeholder="+1 (555) 019-2834" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label for="contact-email">Email Address</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="mail" class="input-icon"></i>
+                                <input type="email" id="contact-email" placeholder="john.doe@company.com">
+                            </div>
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label for="contact-company">Company</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="building-2" class="input-icon"></i>
+                                <input type="text" id="contact-company" placeholder="Acme Corporation">
+                            </div>
+                        </div>
+
+                        <div class="form-group col-6">
+                            <label for="contact-tags">Categories / Tags</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="tag" class="input-icon"></i>
+                                <input type="text" id="contact-tags" placeholder="Work, Family, Friend">
+                            </div>
+                            <span class="field-hint">Comma separated values</span>
+                        </div>
+
+                        <div class="form-group col-12">
+                            <label for="contact-address">Home/Office Address</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="map-pin" class="input-icon"></i>
+                                <textarea id="contact-address" placeholder="123 Main St, Suite 100, San Jose, CA" rows="2"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-group col-12 checkbox-group">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="contact-is-favorite">
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">
+                                    <i data-lucide="star" class="fav-icon"></i>
+                                    <span>Add to Favorites</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btn-save-contact">Save Contact</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Data Tools Modal (Import/Export) -->
+    <div id="tools-modal" class="modal-overlay hidden">
+        <div class="modal-card glass data-tools-modal">
+            <div class="modal-header">
+                <h3>Data Management Tools</h3>
+                <button class="modal-close btn-close-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="tools-grid">
+                    <!-- Export Section -->
+                    <div class="tool-section card glass">
+                        <div class="section-title">
+                            <i data-lucide="download"></i>
+                            <h4>Export Contacts</h4>
+                        </div>
+                        <p>Save all your contacts list locally in standard formats for backup or migration.</p>
+                        <div class="export-actions">
+                            <button id="btn-export-json" class="btn btn-primary">
+                                <i data-lucide="file-json"></i>
+                                <span>Export JSON</span>
+                            </button>
+                            <button id="btn-export-csv" class="btn btn-secondary">
+                                <i data-lucide="file-spreadsheet"></i>
+                                <span>Export CSV</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Import Section -->
+                    <div class="tool-section card glass">
+                        <div class="section-title">
+                            <i data-lucide="upload"></i>
+                            <h4>Import Contacts</h4>
+                        </div>
+                        <p>Import contacts from standard JSON or CSV files. System matches duplicate phone numbers.</p>
+                        
+                        <div class="import-dropzone" id="import-dropzone">
+                            <i data-lucide="upload-cloud" class="upload-icon"></i>
+                            <p class="dropzone-text">Drag & drop files here or <span>browse</span></p>
+                            <span class="file-info-label">Supports contacts.json, contacts.csv</span>
+                            <input type="file" id="import-file-input" accept=".json,.csv" class="hidden">
+                        </div>
+
+                        <!-- Import Progress/Results -->
+                        <div id="import-result-box" class="import-result-box hidden">
+                            <h5 id="import-status-title">Importing...</h5>
+                            <div class="import-stats">
+                                <span class="stat-success"><i data-lucide="check-circle-2"></i> <b id="import-stat-success">0</b> Imported</span>
+                                <span class="stat-error"><i data-lucide="alert-circle"></i> <b id="import-stat-error">0</b> Skipped</span>
+                            </div>
+                            <div id="import-errors" class="import-errors-log">
+                                <!-- Detailed error lines -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-close-modal">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal-overlay hidden">
+        <div class="modal-card glass delete-confirm-modal">
+            <div class="modal-header">
+                <h3>Delete Contact</h3>
+                <button class="modal-close btn-close-modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete <b id="delete-contact-name">this contact</b>?</p>
+                <p class="warning-text">This action cannot be undone. Their indexing keys will be removed from the Trie and database permanently.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+                <button type="button" id="btn-confirm-delete" class="btn btn-danger">Delete Contact</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js?v=3"></script>
+    <script src="js/auth.js?v=3"></script>
+    <script src="js/app.js?v=3"></script>
+</body>
+</html>
